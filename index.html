@@ -1,271 +1,557 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Table Talk Trivia</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#fff5e5;color:#35291f;font:18px system-ui,sans-serif}
-main{max-width:660px;margin:auto;padding:22px 16px}
-h1{font-size:clamp(32px,7vw,46px);margin:12px 0}
-h2{font-size:25px;line-height:1.35}
+body{margin:0;background:#fff4e2;color:#35291f;font:18px system-ui,sans-serif}
+main{max-width:680px;margin:auto;padding:30px 18px}
+h1{font-size:clamp(34px,7vw,52px);margin:12px 0}
+h2{line-height:1.35}
 p{line-height:1.5}
-.card{background:#fffdf7;border:2px solid #ead8bd;border-radius:24px;padding:22px;margin:20px 0;box-shadow:0 7px 0 #ecdcc2}
-button,input,select{font:inherit;min-height:52px;border-radius:13px}
-button{background:#35684e;color:white;border:0;padding:14px 18px;cursor:pointer;font-weight:700}
-button:disabled{opacity:.45;cursor:default}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #cf8129;outline-offset:3px}
-input{width:100%;padding:12px;border:2px solid #aaa58d;margin:10px 0}
+.label{font-size:12px;font-weight:800;letter-spacing:2px;color:#98603b}
+.card{background:#fffdf7;border:2px solid #ead8bd;border-radius:24px;padding:24px;margin:22px 0;box-shadow:0 7px #ecdcc2}
+button,input,select{font:inherit;min-height:54px;border-radius:14px}
+button{border:0;background:#35684e;color:white;padding:14px 20px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.4}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #c47b24;outline-offset:3px}
+input{width:100%;padding:12px;border:2px solid #b3ac96;margin:12px 0}
 select{padding:10px;background:white}
-.secondary{background:#eee3d0;color:#35291f}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.category{min-height:95px}
+.category{min-height:105px}
 .category:nth-child(2){background:#975039}
 .category:nth-child(3){background:#715783}
 .category:nth-child(4){background:#386b7b}
-.scores{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
-.pill{border:2px solid #dfcfb6;border-radius:24px;padding:8px 12px;font-size:15px;background:#fffdf7}
-.active{border-color:#35684e;background:#e6efdf;font-weight:700}
+.scores,.actions{display:flex;flex-wrap:wrap;gap:10px}
+.pill{border:2px solid #dfcfb6;border-radius:30px;padding:8px 12px;font-size:15px}
+.active{background:#e6efdf;border-color:#35684e}
 .small{font-size:15px;color:#70614e}
-.eyebrow{font-size:13px;letter-spacing:2px;color:#95603b;font-weight:700}
-.timer{font-size:32px;font-weight:800;font-variant-numeric:tabular-nums}
-.track{height:8px;background:#e8ddcc;border-radius:8px;margin:12px 0;overflow:hidden}
-.fill{height:100%;background:#b46a30}
-.feedback{padding:14px;background:#edf2e3;border-radius:12px;line-height:1.4;margin:12px 0;font-weight:700}
-.actions{display:flex;flex-wrap:wrap;gap:10px}
-.happy{animation:pop .5s ease}
+.secondary{background:#eee3d0;color:#35291f}
+.feedback{background:#edf2e3;border-radius:12px;padding:14px;margin-top:14px;font-weight:650}
+.clock{font-size:34px;font-weight:800}
+.track{height:8px;background:#eadcc8;border-radius:8px;overflow:hidden;margin:10px 0}
+.bar{height:100%;background:#b46a30}
+.happy{animation:pop .5s}
 @keyframes pop{50%{transform:scale(1.025);background:#e6f2de}}
-@media(max-width:380px){.card{padding:16px}main{padding:16px 12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(max-width:380px){.card{padding:17px}main{padding:20px 12px}}
 </style>
-</head>
-<body>
+
 <main>
-<div class="eyebrow">THANKSGIVING • FAMILY GAME NIGHT</div>
-<h1>Table Talk Trivia</h1>
-<div id="scoreboard" class="scores"></div>
-<div id="game"></div>
+  <div class="label">THANKSGIVING · FAMILY GAME NIGHT</div>
+  <h1>Table Talk Trivia</h1>
+  <div id="scores" class="scores"></div>
+  <section id="game"></section>
 </main>
+
 <script>
-(function(){
-"use strict";
-const bank={
-"Judaism":[
-["What is the Jewish weekly day of rest called?","Shabbat","shabbos,sabbath"],
-["What eight-night Jewish holiday includes lighting a hanukkiah?","Hanukkah","chanukah,chanukkah,hanukah"],
-["What unleavened bread is eaten at a Passover seder?","Matzah","matzo,matzoh"],
-["What ram’s-horn instrument is sounded on Rosh Hashanah?","Shofar",""],
-["What braided bread is traditionally served on Shabbat?","Challah","challa,hallah"],
-["What Jewish holiday is known as the Day of Atonement?","Yom Kippur","yom kipur"],
-["In the Torah, who leads the Israelites out of Egypt?","Moses","moshe"],
-["What Jewish holiday celebrates Queen Esther’s story?","Purim",""]
-],
-"Sports":[
-["Olympic champion Simone Biles competes in which sport?","Gymnastics","artistic gymnastics"],
-["Olympic champion Katie Ledecky competes in which sport?","Swimming","freestyle swimming"],
-["What does the W stand for in WNBA?","Women’s","women,womens,woman"],
-["Which country won the first FIFA Women’s World Cup in 1991?","United States","usa,us,united states of america,america"],
-["How many minutes are in one regulation WNBA quarter?","10","ten,10 minutes,ten minutes"],
-["In what year did the WNBA begin playing games?","1997",""],
-["In American football, how many points is a touchdown worth before any extra attempt?","6","six"],
-["In baseball, how many strikes make a strikeout?","3","three"]
-],
-"Pop culture":[
-["In Frozen, what is the name of Elsa’s snowman friend?","Olaf",""],
-["What cowboy toy is Buzz Lightyear’s friend in Toy Story?","Woody",""],
-["What superhero is also known as Peter Parker?","Spider-Man","spiderman,spider man"],
-["What yellow Pokémon has red cheeks and a lightning-bolt-shaped tail?","Pikachu",""],
-["What green ogre is friends with Donkey?","Shrek",""],
-["What fictional school does Harry Potter attend?","Hogwarts","hogwarts school of witchcraft and wizardry"],
-["In The Lion King, what lion cub grows up to be king?","Simba",""],
-["What video-game plumber has a brother named Luigi?","Mario",""]
-],
-"History":[
-["Who was the first president of the United States?","George Washington","washington"],
-["Which ancient civilization built the pyramids at Giza?","Ancient Egyptians","egyptians,egypt,ancient egypt"],
-["What ship carried the Pilgrims to what is now Massachusetts in 1620?","Mayflower",""],
-["What year appears on the U.S. Declaration of Independence?","1776",""],
-["Who was the first person to walk on the Moon?","Neil Armstrong","armstrong"],
-["What ancient empire built the Colosseum in Rome?","Roman Empire","rome,roman,romans"],
-["What wall divided a German city until it opened in 1989?","Berlin Wall","berlin"],
-["Which U.S. president issued the Emancipation Proclamation?","Abraham Lincoln","lincoln,abe lincoln"]
-]};
-const game=document.getElementById("game");
-const board=document.getElementById("scoreboard");
-let teams=2,points=[],turn=0,decks={},question=null;
-let interval=null,deadline=0,playing=false,ended=false;
-function el(id){return document.getElementById(id)}
-function bind(id,fn){el(id).addEventListener("click",fn)}
-function shuffle(items){
-const a=items.slice();
-for(let i=a.length-1;i>0;i--){
-const j=Math.floor(Math.random()*(i+1));
-[a[i],a[j]]=[a[j],a[i]];
+(()=>{
+'use strict';
+
+// Judaism references:
+// https://urj.org/blog/shavuot-celebration-and-obligation
+// https://urj.org/press-room/reform-movement-releases-new-tikkun-leil-shavuot-study-guide
+// https://urj.org/blog/nilah-concluding-service-yom-kippur
+// https://urj.org/blog/how-make-our-voices-heard-partner-reform-movement-israel
+// https://urj.org/blog/drive-thru-judaism-antidote-quarantined-community
+// https://urj.org/blog/how-affirm-life-wake-tragedy
+// Omer resource linked from URJ:
+// https://reformjudaism.org/jewish-holidays/counting-omer/counting-omer
+
+const bank = {
+  Judaism: [
+    [
+      "What ceremony marks the end of Shabbat and the start of the new week?",
+      "Havdalah",
+      "havdala,havdallah"
+    ],
+    [
+      "Which biblical book, named for a woman who joins Naomi and her people, is traditionally read on Shavuot?",
+      "Ruth",
+      "book of ruth,megillat ruth,megilat rut,rut"
+    ],
+    [
+      "On which mountain does Jewish tradition place the giving of the Torah?",
+      "Mount Sinai",
+      "sinai,mt sinai,har sinai"
+    ],
+    [
+      "How many days are counted in the Omer before Shavuot?",
+      "49",
+      "forty nine,forty-nine,49 days,forty nine days"
+    ],
+    [
+      "What is the Hebrew name of the citron held with the lulav on Sukkot?",
+      "Etrog",
+      "esrog"
+    ],
+    [
+      "What is the name of the closing service on Yom Kippur?",
+      "Neilah",
+      "neila,nilah,nila,neelah,neela,n’ilah,n'ilah"
+    ],
+    [
+      "Tu BiShvat, the New Year of the Trees, falls in which Hebrew month?",
+      "Shevat",
+      "shvat,sh'vat,shebat"
+    ],
+    [
+      "On which holiday is it traditional to stay up all night studying Torah in a Tikkun Leil celebration?",
+      "Shavuot",
+      "shavuos,shavuoth,shavuos holiday"
+    ]
+  ],
+
+  Sports: [
+    [
+      "Olympic champion Simone Biles competes in which sport?",
+      "Gymnastics",
+      "artistic gymnastics"
+    ],
+    [
+      "Olympic champion Katie Ledecky competes in which sport?",
+      "Swimming",
+      "freestyle swimming"
+    ],
+    [
+      "What does the W stand for in WNBA?",
+      "Women’s",
+      "women,womens,woman"
+    ],
+    [
+      "Which country won the first FIFA Women’s World Cup in 1991?",
+      "United States",
+      "usa,us,united states of america,america"
+    ],
+    [
+      "How many minutes are in one regulation WNBA quarter?",
+      "10",
+      "ten,10 minutes,ten minutes"
+    ],
+    [
+      "In what year did the WNBA begin playing games?",
+      "1997",
+      ""
+    ],
+    [
+      "In American football, how many points is a touchdown worth before any extra attempt?",
+      "6",
+      "six"
+    ],
+    [
+      "In baseball, how many strikes make a strikeout?",
+      "3",
+      "three"
+    ]
+  ],
+
+  "Pop culture": [
+    [
+      "In Frozen, what is the name of Elsa’s snowman friend?",
+      "Olaf",
+      ""
+    ],
+    [
+      "What cowboy toy is Buzz Lightyear’s friend in Toy Story?",
+      "Woody",
+      ""
+    ],
+    [
+      "What superhero is also known as Peter Parker?",
+      "Spider-Man",
+      "spiderman,spider man"
+    ],
+    [
+      "What yellow Pokémon has red cheeks and a lightning-bolt-shaped tail?",
+      "Pikachu",
+      ""
+    ],
+    [
+      "What green ogre is friends with Donkey?",
+      "Shrek",
+      ""
+    ],
+    [
+      "What fictional school does Harry Potter attend?",
+      "Hogwarts",
+      "hogwarts school of witchcraft and wizardry"
+    ],
+    [
+      "In The Lion King, what lion cub grows up to be king?",
+      "Simba",
+      ""
+    ],
+    [
+      "What video-game plumber has a brother named Luigi?",
+      "Mario",
+      ""
+    ]
+  ],
+
+  History: [
+    [
+      "Who was the first president of the United States?",
+      "George Washington",
+      "washington"
+    ],
+    [
+      "Which ancient civilization built the pyramids at Giza?",
+      "Ancient Egyptians",
+      "egyptians,egypt,ancient egypt"
+    ],
+    [
+      "What ship carried the Pilgrims to what is now Massachusetts in 1620?",
+      "Mayflower",
+      ""
+    ],
+    [
+      "What year appears on the U.S. Declaration of Independence?",
+      "1776",
+      ""
+    ],
+    [
+      "Who was the first person to walk on the Moon?",
+      "Neil Armstrong",
+      "armstrong"
+    ],
+    [
+      "What ancient empire built the Colosseum in Rome?",
+      "Roman Empire",
+      "rome,roman,romans"
+    ],
+    [
+      "What wall divided a German city until it opened in 1989?",
+      "Berlin Wall",
+      "berlin"
+    ],
+    [
+      "Which U.S. president issued the Emancipation Proclamation?",
+      "Abraham Lincoln",
+      "lincoln,abe lincoln"
+    ]
+  ]
+};
+
+const $ = id => document.getElementById(id);
+const g = $('game');
+
+let teams = 2;
+let points = [];
+let turn = 0;
+let decks = {};
+let q;
+let deadline;
+let timer;
+let live = false;
+let ended = false;
+
+function bind(id, fn) {
+  $(id).addEventListener('click', fn);
 }
-return a;
+
+function shuffle(a) {
+  a = a.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
 }
-function normalize(s){
-return s.toLowerCase().normalize("NFD")
-.replace(/[\u0300-\u036f]/g,"")
-.replace(/[^a-z0-9]/g,"").replace(/^the/,"");
+
+function norm(s) {
+  return s.toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]/g, '')
+    .replace(/^the/, '');
 }
-function distance(a,b){
-let row=Array.from({length:b.length+1},(_,i)=>i);
-for(let i=1;i<=a.length;i++){
-const next=[i];
-for(let j=1;j<=b.length;j++){
-next[j]=Math.min(next[j-1]+1,row[j]+1,row[j-1]+(a[i-1]===b[j-1]?0:1));
+
+function distance(a, b) {
+  let row = Array.from({length: b.length + 1}, (_, i) => i);
+
+  for (let i = 1; i <= a.length; i++) {
+    const n = [i];
+
+    for (let j = 1; j <= b.length; j++) {
+      n[j] = Math.min(
+        n[j - 1] + 1,
+        row[j] + 1,
+        row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
+      );
+    }
+
+    row = n;
+  }
+
+  return row[b.length];
 }
-row=next;
+
+function correct(s) {
+  s = norm(s);
+
+  return [q[1], ...q[2].split(',').filter(Boolean)].some(a => {
+    a = norm(a);
+
+    return s === a || (
+      !/\d/.test(a) &&
+      a.length >= 4 &&
+      distance(s, a) <= (a.length >= 8 ? 2 : 1)
+    );
+  });
 }
-return row[b.length];
+
+function scores() {
+  $('scores').innerHTML = points.map((p, i) => `
+    <span class="pill ${!ended && i === turn % teams ? 'active' : ''}">
+      Player ${i + 1} · ${p} ${p === 1 ? 'point' : 'points'}
+    </span>
+  `).join('');
 }
-function isCorrect(answer){
-const typed=normalize(answer);
-return [question[1]].concat(question[2].split(",").filter(Boolean)).some(function(alias){
-const target=normalize(alias);
-if(typed===target)return true;
-if(/\d/.test(target)||target.length<4)return false;
-return distance(typed,target)<=(target.length>=8?2:1);
-});
+
+function setup() {
+  clearInterval(timer);
+  live = false;
+  ended = false;
+  $('scores').innerHTML = '';
+
+  g.innerHTML = `
+    <div class="card">
+      <p>Pick a category, type an answer in 30 seconds, and earn one point for each correct answer.</p>
+      <p class="small">Each Player is a team. Five turns each. Spelling slips count; the table can approve equivalent answers.</p>
+      <p class="small">Sports questions: 75% women’s sports.</p>
+
+      <label for="teamCount">Teams sharing this screen</label>
+      <select id="teamCount">
+        <option value="2">2 teams</option>
+        <option value="3">3 teams</option>
+      </select>
+
+      <p><button type="button" id="start">Start game</button></p>
+    </div>
+  `;
+
+  $('teamCount').value = teams;
+
+  bind('start', () => {
+    teams = +$('teamCount').value;
+    points = Array(teams).fill(0);
+    turn = 0;
+
+    Object.keys(bank).forEach(k => {
+      decks[k] = shuffle(bank[k]);
+    });
+
+    choose();
+  });
 }
-function drawScores(){
-board.innerHTML=points.map((p,i)=>
-'<span class="pill '+(!ended&&i===turn%teams?'active':'')+'">Player '+(i+1)+' · '+p+' '+(p===1?'point':'points')+'</span>'
-).join("");
+
+function choose() {
+  clearInterval(timer);
+  live = false;
+
+  if (turn === teams * 5) return finish();
+
+  scores();
+
+  g.innerHTML = `
+    <p class="small">Round ${Math.floor(turn / teams) + 1} of 5</p>
+    <h2>Player ${turn % teams + 1}, pick a category.</h2>
+    <p class="small">Pass the screen to your team. Tapping starts the timer.</p>
+    <div class="grid" id="categories"></div>
+  `;
+
+  Object.keys(bank).forEach(k => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'category';
+    b.textContent = k + (decks[k].length ? '' : ' — all played');
+    b.disabled = !decks[k].length;
+    b.onclick = () => ask(k);
+    $('categories').append(b);
+  });
 }
-function setup(){
-clearInterval(interval);playing=false;ended=false;board.innerHTML="";
-game.innerHTML=`
-<div class="card">
-<p>Pick a category, type an answer in 30 seconds, and earn one point for each correct answer.</p>
-<p class="small">Each Player is a team. Five turns each. Minor spelling slips count. The table can approve equivalent answers.</p>
-<p class="small">Six of the eight sports questions focus on women’s sports.</p>
-<label for="teamCount">How many teams?</label>
-<select id="teamCount"><option value="2">2 teams</option><option value="3">3 teams</option></select>
-<p><button type="button" id="startButton">Start game</button></p>
-</div>`;
-el("teamCount").value=String(teams);
-bind("startButton",function(){
-teams=Number(el("teamCount").value);
-points=Array(teams).fill(0);turn=0;
-decks={};
-Object.keys(bank).forEach(k=>decks[k]=shuffle(bank[k]));
-chooseCategory();
-});
+
+function ask(k) {
+  q = decks[k].pop();
+
+  g.innerHTML = `
+    <p class="small">
+      Round ${Math.floor(turn / teams) + 1} of 5 ·
+      Player ${turn % teams + 1} · ${k}
+    </p>
+
+    <div class="card">
+      <span class="clock" id="clock" role="timer">30</span> seconds
+
+      <div class="track">
+        <div class="bar" id="bar" style="width:100%"></div>
+      </div>
+
+      <h2 id="question"></h2>
+
+      <label for="answer" class="small">Your team’s answer</label>
+      <input
+        id="answer"
+        type="text"
+        autocomplete="off"
+        spellcheck="false"
+        maxlength="120"
+        placeholder="Type here"
+      >
+
+      <div class="actions">
+        <button type="button" id="check">Check answer</button>
+        <button type="button" class="secondary" id="pass">Pass</button>
+      </div>
+
+      <div class="feedback" id="feedback" role="status" aria-live="polite">
+        Type your answer, then tap Check answer.
+      </div>
+    </div>
+  `;
+
+  $('question').textContent = q[0];
+
+  bind('check', check);
+  bind('pass', () => resolve(false, 'Let’s see the answer.'));
+
+  $('answer').onkeydown = e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      check();
+    }
+  };
+
+  deadline = Date.now() + 30000;
+  live = true;
+  timer = setInterval(tick, 100);
 }
-function chooseCategory(){
-clearInterval(interval);playing=false;
-if(turn>=teams*5){finish();return}
-drawScores();
-game.innerHTML=`
-<p class="small">Round ${Math.floor(turn/teams)+1} of 5</p>
-<h2>Player ${turn%teams+1}, pick a category.</h2>
-<p class="small">Pass the screen to your team. Tapping a category starts the timer.</p>
-<div class="grid" id="categories"></div>`;
-Object.keys(bank).forEach(function(category){
-const button=document.createElement("button");
-button.type="button";button.className="category";
-button.textContent=category+(decks[category].length?"":" — all played");
-button.disabled=decks[category].length===0;
-button.addEventListener("click",()=>ask(category));
-el("categories").appendChild(button);
-});
+
+function check() {
+  if (!live) return;
+
+  if (Date.now() >= deadline) {
+    return resolve(false, 'Time’s up!');
+  }
+
+  const s = $('answer').value.trim();
+
+  if (!s) {
+    $('feedback').textContent = 'Type an answer first.';
+    $('answer').focus();
+    return;
+  }
+
+  if (correct(s)) {
+    return resolve(true, 'You got it!');
+  }
+
+  $('feedback').textContent =
+    'Try again — “' + s +
+    '” isn’t the answer we have. You still have time.';
+
+  $('feedback').scrollIntoView({block: 'nearest'});
 }
-function ask(category){
-question=decks[category].pop();
-drawScores();
-game.innerHTML=`
-<p class="small">Round ${Math.floor(turn/teams)+1} of 5 · Player ${turn%teams+1} · ${category}</p>
-<div class="card">
-<div><span class="timer" id="clock" role="timer">30</span> seconds</div>
-<div class="track"><div class="fill" id="timeBar" style="width:100%"></div></div>
-<h2 id="questionText"></h2>
-<label for="answerInput" class="small">Your team’s answer</label>
-<input id="answerInput" type="text" placeholder="Type here" autocomplete="off" spellcheck="false" maxlength="120">
-<div class="actions">
-<button type="button" id="checkButton">Check answer</button>
-<button type="button" class="secondary" id="passButton">Pass</button>
-</div>
-<div class="feedback" id="feedback" role="status" aria-live="polite">Ready when you are — type your answer above.</div>
-</div>`;
-el("questionText").textContent=question[0];
-bind("checkButton",checkAnswer);
-bind("passButton",()=>resolve(false,"Let’s see the answer."));
-el("answerInput").addEventListener("keydown",function(event){
-if(event.key==="Enter"){event.preventDefault();checkAnswer();}
-});
-deadline=Date.now()+30000;
-playing=true;
-interval=setInterval(tick,100);
+
+function tick() {
+  if (!live) return;
+
+  const left = Math.max(0, deadline - Date.now());
+  $('clock').textContent = Math.ceil(left / 1000);
+  $('bar').style.width = left / 300 + '%';
+
+  if (!left) resolve(false, 'Time’s up!');
 }
-function checkAnswer(){
-if(!playing)return;
-if(Date.now()>=deadline){resolve(false,"Time’s up!");return}
-const answer=el("answerInput").value.trim();
-if(!answer){
-el("feedback").textContent="Type an answer in the box, then tap Check answer.";
-el("answerInput").focus();
-return;
+
+function resolve(ok, message) {
+  if (!live) return;
+
+  live = false;
+  clearInterval(timer);
+
+  const submitted = $('answer').value.trim();
+
+  if (ok) points[turn % teams]++;
+
+  scores();
+
+  g.innerHTML = `
+    <div class="card ${ok ? 'happy' : ''}">
+      <div class="label">${ok ? '+1 POINT' : 'GOOD TEAM EFFORT'}</div>
+      <h2>${message}</h2>
+      <p id="reveal"></p>
+      <p class="small" id="submitted"></p>
+      <div id="review"></div>
+
+      <p>
+        <button type="button" id="next">
+          ${turn + 1 === teams * 5 ? 'See final scores' : 'Next team'}
+        </button>
+      </p>
+    </div>
+  `;
+
+  $('reveal').textContent = 'Answer: ' + q[1];
+  $('submitted').textContent = submitted ? 'You typed: ' + submitted : '';
+
+  if (!ok && submitted) {
+    $('review').innerHTML = `
+      <p class="small">
+        Same answer, different spelling or wording?
+        If the table agrees, count it.
+      </p>
+      <button type="button" id="count" class="secondary">
+        Count it as correct
+      </button>
+    `;
+
+    bind('count', () => {
+      points[turn % teams]++;
+      scores();
+      $('review').innerHTML =
+        '<div class="feedback">Counted! +1 point.</div>';
+    });
+  }
+
+  bind('next', () => {
+    turn++;
+    choose();
+  });
 }
-if(isCorrect(answer)){resolve(true,"You got it!");return}
-el("feedback").textContent="Try again — “"+answer+"” isn’t the answer we have. You still have time.";
-el("feedback").scrollIntoView({block:"nearest"});
+
+function finish() {
+  ended = true;
+  scores();
+
+  const high = Math.max(...points);
+  const winners = points
+    .map((p, i) => p === high ? 'Player ' + (i + 1) : null)
+    .filter(Boolean);
+
+  g.innerHTML = `
+    <div class="card happy">
+      <div class="label">FIVE ROUNDS COMPLETE</div>
+      <h2>
+        ${winners.length > 1 ? 'A shared victory!' : winners[0] + ' wins!'}
+      </h2>
+
+      <p>${winners.join(' & ')} · ${high} of 5 points</p>
+
+      ${points.map((p, i) => `
+        <p>Player ${i + 1}: <strong>${p} points</strong></p>
+      `).join('')}
+
+      <button type="button" id="again">Play again</button>
+      <p class="small">Fresh shuffled questions; some favorites may return.</p>
+    </div>
+  `;
+
+  bind('again', setup);
 }
-function tick(){
-if(!playing)return;
-const remaining=Math.max(0,deadline-Date.now());
-el("clock").textContent=Math.ceil(remaining/1000);
-el("timeBar").style.width=(remaining/300)+"%";
-if(remaining===0)resolve(false,"Time’s up!");
-}
-function resolve(correct,message){
-if(!playing)return;
-playing=false;clearInterval(interval);
-const submitted=el("answerInput").value.trim();
-if(correct)points[turn%teams]++;
-drawScores();
-game.innerHTML=`
-<div class="card ${correct?'happy':''}">
-<div class="eyebrow">${correct?'+1 POINT':'GOOD TEAM EFFORT'}</div>
-<h2>${message}</h2>
-<p id="correctAnswer"></p>
-<p class="small" id="submittedAnswer"></p>
-<div id="review"></div>
-<p><button type="button" id="nextButton">${turn+1===teams*5?'See final scores':'Next team'}</button></p>
-</div>`;
-el("correctAnswer").textContent="Answer: "+question[1];
-el("submittedAnswer").textContent=submitted?"You typed: "+submitted:"";
-if(!correct&&submitted){
-el("review").innerHTML=`
-<p class="small">Same answer, different wording or spelling? If the table agrees, count it.</p>
-<button type="button" class="secondary" id="countButton">Count it as correct</button>`;
-bind("countButton",function(){
-points[turn%teams]++;
-drawScores();
-el("review").innerHTML='<div class="feedback">Counted! +1 point.</div>';
-});
-}
-bind("nextButton",function(){turn++;chooseCategory()});
-}
-function finish(){
-ended=true;drawScores();
-const high=Math.max(...points);
-const winners=points.map((p,i)=>p===high?"Player "+(i+1):null).filter(Boolean);
-game.innerHTML=`
-<div class="card happy">
-<div class="eyebrow">FIVE ROUNDS COMPLETE</div>
-<h2>${winners.length>1?'A shared victory!':winners[0]+' wins!'}</h2>
-<p>${winners.join(' & ')} · ${high} of 5 points</p>
-${points.map((p,i)=>'<p>Player '+(i+1)+': <strong>'+p+' points</strong></p>').join('')}
-<button type="button" id="againButton">Play again</button>
-<p class="small">Questions are reshuffled; some favorites may return.</p>
-</div>`;
-bind("againButton",setup);
-}
+
 setup();
 })();
 </script>
-</body>
 </html>
